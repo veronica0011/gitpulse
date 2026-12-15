@@ -49,6 +49,13 @@ def _to_int(value: str) -> int:
     return int(value) if value.isdigit() else 0
 
 
+def _parse_date(value: str) -> datetime:
+    # Newer git prints "Z" for UTC; Python < 3.11 can't parse that.
+    if value.endswith("Z"):
+        value = value[:-1] + "+00:00"
+    return datetime.fromisoformat(value)
+
+
 def parse_log(raw: str) -> List[Commit]:
     """Parse the output of ``git log --numstat`` using this module's format."""
     commits: List[Commit] = []
@@ -74,7 +81,7 @@ def parse_log(raw: str) -> List[Commit]:
                 sha=sha,
                 author=author,
                 email=email,
-                when=datetime.fromisoformat(iso_date),
+                when=_parse_date(iso_date),
                 subject=subject,
                 changes=tuple(changes),
             )
